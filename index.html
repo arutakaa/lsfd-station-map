@@ -39,89 +39,161 @@
       z-index: 999 !important;
     }
 
-    /* Panel Informasi Kanan ala LAFD */
-    #station-sidebar {
+    /* Search Bar Minimalis Rounded di Bawah Tengah */
+    #bottom-search-container {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      width: 280px;
-      max-height: calc(100% - 32px);
-      background: #ffffff;
-      border-radius: 4px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      max-width: calc(100% - 32px);
       z-index: 1000;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      border-top: 4px solid #d32f2f;
+      align-items: center;
     }
 
-    /* Kotak Pencarian */
-    .search-box {
-      padding: 10px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
+    /* Dropdown Hasil Pencarian (Muncul di atas search bar) */
+    #search-results {
+      display: none;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      margin-bottom: 8px;
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 4px 0;
     }
-    .search-input-wrap {
+    .search-item {
+      padding: 8px 16px;
+      font-size: 12.5px;
+      cursor: pointer;
       display: flex;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      background: #fff;
-      overflow: hidden;
+      justify-content: space-between;
+      align-items: center;
+      color: #1e293b;
+      transition: background 0.15s;
     }
-    .search-input-wrap input {
+    .search-item:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    /* Pill Search Input */
+    .search-pill {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 8px 4px 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-pill:focus-within {
+      border-color: #d32f2f;
+      box-shadow: 0 4px 20px rgba(211, 47, 47, 0.25);
+    }
+    .search-pill input {
       flex: 1;
       border: none;
-      padding: 6px 9px;
-      font-size: 12.5px;
+      background: transparent;
+      font-size: 13px;
       outline: none;
       color: #1e293b;
+      padding: 6px 0;
     }
     .search-clear {
       background: none;
       border: none;
-      color: #64748b;
+      color: #94a3b8;
       cursor: pointer;
-      padding: 0 7px;
+      padding: 4px 8px;
       font-size: 13px;
+      display: none;
     }
+    .search-clear:hover { color: #475569; }
     .search-btn {
-      background: #f1f5f9;
+      background: #d32f2f;
+      color: #ffffff;
       border: none;
-      border-left: 1px solid #cbd5e1;
-      padding: 0 9px;
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      color: #334155;
+      font-size: 13px;
+      transition: background 0.15s;
     }
+    .search-btn:hover { background: #b71c1c; }
 
-    /* Konten Detail Stasiun (Rapat tanpa space kosong) */
-    .station-details {
-      padding: 14px;
+    /* Kartu Detail Stasiun Minimalis (Muncul saat badge diklik) */
+    #station-card {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 265px;
+      max-height: calc(100% - 90px);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.28);
+      z-index: 1000;
       overflow-y: auto;
+      padding: 16px;
       text-align: center;
       color: #1e293b;
+      border-top: 4px solid #d32f2f;
+      display: none;
+    }
+    .card-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-close:hover {
+      background: #fee2e2;
+      color: #b91c1c;
     }
     .station-logo {
-      width: 60px;
-      height: 60px;
+      width: 54px;
+      height: 54px;
       object-fit: contain;
-      margin: 0 auto 8px auto;
+      margin: 0 auto 6px auto;
       display: block;
     }
     .station-title {
       color: #d32f2f;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       margin: 0 0 6px 0;
     }
     .station-address {
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.4;
-      color: #334155;
-      margin-bottom: 10px;
+      color: #475569;
+      margin-bottom: 8px;
     }
     .station-contact {
-      font-size: 12.5px;
+      font-size: 12px;
       line-height: 1.4;
       margin-bottom: 10px;
       color: #1e293b;
@@ -130,71 +202,47 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .station-links a {
       color: #b91c1c;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       text-decoration: underline;
       cursor: pointer;
     }
-    .station-links a:hover {
-      color: #7f1d1d;
-    }
     .station-bureau {
       font-style: italic;
-      font-size: 12px;
-      color: #475569;
-      margin-bottom: 0;
+      font-size: 11.5px;
+      color: #64748b;
     }
     .station-photo {
-      width: 140px;
-      height: 140px;
+      width: 100%;
+      height: 125px;
       object-fit: cover;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      background: #e2e8f0;
-      margin: 10px auto 0 auto;
+      border-radius: 8px;
+      margin-top: 10px;
       display: block;
-    }
-
-    /* Daftar hasil pencarian cepat */
-    #search-results {
-      display: none;
-      background: #fff;
-      border-bottom: 1px solid #e2e8f0;
-      max-height: 130px;
-      overflow-y: auto;
-    }
-    .search-item {
-      padding: 7px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
-      display: flex;
-      justify-content: space-between;
-    }
-    .search-item:hover {
-      background: #fef2f2;
-      color: #b91c1c;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <div id="station-sidebar">
-    <div class="search-box">
-      <div class="search-input-wrap">
-        <input type="text" id="search-input" placeholder="Cari Station (misal: 9, 68, 114)..." onkeyup="filterStations()">
-        <button class="search-clear" onclick="clearSearch()" title="Hapus">✕</button>
-        <button class="search-btn" onclick="filterStations()" title="Cari">🔍</button>
-      </div>
-    </div>
-    <div id="search-results"></div>
+  <!-- Kartu Detail Stasiun (Muncul saat badge diklik) -->
+  <div id="station-card">
+    <button class="card-close" onclick="closeCard()" title="Tutup">✕</button>
+    <div id="station-content"></div>
+  </div>
 
-    <div class="station-details" id="station-content"></div>
+  <!-- Search Bar Rounded di Bawah Tengah -->
+  <div id="bottom-search-container">
+    <div id="search-results"></div>
+    <div class="search-pill">
+      <input type="text" id="search-input" placeholder="Cari Station (9, 68, 114)..." onkeyup="filterStations()" onfocus="filterStations()">
+      <button class="search-clear" id="clear-btn" onclick="clearSearch()" title="Hapus">✕</button>
+      <button class="search-btn" onclick="filterStations()" title="Cari">🔍</button>
+    </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -251,8 +299,6 @@
       }
     ];
 
-    const markers = {};
-
     function selectStation(index, zoomTo = true) {
       const st = stations[index];
 
@@ -260,7 +306,6 @@
       const activeBadge = document.getElementById(`badge-${st.id}`);
       if (activeBadge) activeBadge.classList.add('active');
 
-      // Otomatis sembunyikan logo/foto kalau file tidak ditemukan atau kosong (tanpa menyisakan space kosong)
       const logoHtml = st.logo ? `<img class="station-logo" src="${st.logo}" alt="Logo ${st.name}" onerror="this.remove()">` : '';
       const photoHtml = st.image ? `<img class="station-photo" src="${st.image}" alt="${st.name}" onerror="this.remove()">` : '';
 
@@ -280,9 +325,16 @@
         ${photoHtml}
       `;
 
+      document.getElementById('station-card').style.display = 'block';
+
       if (zoomTo) {
         map.flyTo(st.coords, 2, { duration: 0.8 });
       }
+    }
+
+    function closeCard() {
+      document.getElementById('station-card').style.display = 'none';
+      document.querySelectorAll('.lafd-badge').forEach(el => el.classList.remove('active'));
     }
 
     function focusStation(index) {
@@ -302,12 +354,15 @@
 
       const marker = L.marker(st.coords, { icon: customIcon }).addTo(map);
       marker.on('click', () => selectStation(index, true));
-      markers[st.id] = marker;
     });
 
     function filterStations() {
-      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const input = document.getElementById('search-input');
+      const query = input.value.toLowerCase().trim();
       const resultsBox = document.getElementById('search-results');
+      const clearBtn = document.getElementById('clear-btn');
+
+      clearBtn.style.display = query ? 'block' : 'none';
 
       if (!query) {
         resultsBox.style.display = 'none';
@@ -326,7 +381,7 @@
         resultsBox.innerHTML = matches.map(m => `
           <div class="search-item" onclick="pickSearchResult(${m.idx})">
             <b>${m.st.name}</b>
-            <span style="color:#64748b;">#${m.st.badgeText}</span>
+            <span style="color:#64748b; font-size:11px;">#${m.st.badgeText}</span>
           </div>
         `).join('');
         resultsBox.style.display = 'block';
@@ -339,15 +394,20 @@
     function pickSearchResult(index) {
       document.getElementById('search-results').style.display = 'none';
       document.getElementById('search-input').value = stations[index].name;
+      document.getElementById('clear-btn').style.display = 'block';
       selectStation(index, true);
     }
 
     function clearSearch() {
       document.getElementById('search-input').value = '';
+      document.getElementById('clear-btn').style.display = 'none';
       document.getElementById('search-results').style.display = 'none';
     }
 
-    selectStation(0, false);
+    // Tutup dropdown pencarian jika klik di area peta
+    map.on('click', () => {
+      document.getElementById('search-results').style.display = 'none';
+    });
   </script>
 </body>
 </html>
