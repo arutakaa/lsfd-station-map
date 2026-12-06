@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Find Your Station - LSFD Interactive Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body, html { 
+      margin: 0; 
+      padding: 0; 
+      height: 100%; 
+      background: #6285ab; 
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; 
+      overflow: hidden;
+    }
+    #map { width: 100%; height: 100%; }
+
+    /* Gaya Badge Nomor Station (Ukuran Kompak ala LAFD) */
+    .lafd-badge {
+      background: #141414;
+      color: #ffffff;
+      border: 1.5px solid #d32f2f;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 9.5px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .lafd-badge:hover, .lafd-badge.active {
+      background: #d32f2f;
+      border-color: #ffffff;
+      transform: scale(1.2);
+      z-index: 999 !important;
+    }
+
+    /* Panel Informasi Kanan ala LAFD */
+    #station-sidebar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 280px;
+      max-height: calc(100% - 32px);
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 4px solid #d32f2f;
+    }
+
+    /* Kotak Pencarian */
+    .search-box {
+      padding: 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .search-input-wrap {
+      display: flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .search-input-wrap input {
+      flex: 1;
+      border: none;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      outline: none;
+      color: #1e293b;
+    }
+    .search-clear {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 0 7px;
+      font-size: 13px;
+    }
+    .search-btn {
+      background: #f1f5f9;
+      border: none;
+      border-left: 1px solid #cbd5e1;
+      padding: 0 9px;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    /* Konten Detail Stasiun (Rapat tanpa space kosong) */
+    .station-details {
+      padding: 14px;
+      overflow-y: auto;
+      text-align: center;
+      color: #1e293b;
+    }
+    .station-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      margin: 0 auto 8px auto;
+      display: block;
+    }
+    .station-title {
+      color: #d32f2f;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+    }
+    .station-address {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .station-contact {
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      color: #1e293b;
+    }
+    .station-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .station-links a {
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .station-links a:hover {
+      color: #7f1d1d;
+    }
+    .station-bureau {
+      font-style: italic;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 0;
+    }
+    .station-photo {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      background: #e2e8f0;
+      margin: 10px auto 0 auto;
+      display: block;
+    }
+
+    /* Daftar hasil pencarian cepat */
+    #search-results {
+      display: none;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    .search-item {
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+    }
+    .search-item:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="station-sidebar">
+    <div class="search-box">
+      <div class="search-input-wrap">
+        <input type="text" id="search-input" placeholder="Cari Station (misal: 9, 68, 114)..." onkeyup="filterStations()">
+        <button class="search-clear" onclick="clearSearch()" title="Hapus">✕</button>
+        <button class="search-btn" onclick="filterStations()" title="Cari">🔍</button>
+      </div>
+    </div>
+    <div id="search-results"></div>
+
+    <div class="station-details" id="station-content"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const mapBounds = [[0, 0], [970, 1080]];
+
+    const map = L.map('map', {
+      crs: L.CRS.Simple,
+      minZoom: 0,
+      maxZoom: 3,
+      maxBounds: mapBounds,
+      maxBoundsViscosity: 1.0
+    });
+
+    L.imageOverlay('./map.jpg', mapBounds).addTo(map);
+    map.fitBounds(mapBounds);
+
+    const stations = [
+      {
+        id: "9",
+        badgeText: "9",
+        name: "Fire Station 9",
+        logo: "./logo-fs9.png",
+        address: "East Los Santos Blvd<br>Los Santos, SA 90021",
+        phone: "555-0109",
+        bureau: "Located in the Operation Central Bureau",
+        threadUrl: "#",
+        image: "https://placehold.co/300x300/1e293b/ffffff?text=Fire+Station+9",
+        coords: [476, 844]
+      },
+      {
+        id: "68",
+        badgeText: "68",
+        name: "Fire Station 68",
+        logo: "./logo-fs68.png",
+        address: "Main Street, Blueberry<br>Red County, SA 90068",
+        phone: "555-0168",
+        bureau: "Located in the Operation Valley Bureau",
+        threadUrl: "#",
+        image: "https://placehold.co/300x300/1e293b/ffffff?text=Fire+Station+68",
+        coords: [841, 315]
+      },
+      {
+        id: "114",
+        badgeText: "114",
+        name: "Fire Station 114",
+        logo: "./logo-fs114.png",
+        address: "Los Santos International Airport<br>Los Santos, SA 90114",
+        phone: "555-0114",
+        bureau: "Located in the Special Operations Bureau",
+        threadUrl: "#",
+        image: "https://placehold.co/300x300/1e293b/ffffff?text=Fire+Station+114",
+        coords: [250, 750]
+      }
+    ];
+
+    const markers = {};
+
+    function selectStation(index, zoomTo = true) {
+      const st = stations[index];
+
+      document.querySelectorAll('.lafd-badge').forEach(el => el.classList.remove('active'));
+      const activeBadge = document.getElementById(`badge-${st.id}`);
+      if (activeBadge) activeBadge.classList.add('active');
+
+      // Otomatis sembunyikan logo/foto kalau file tidak ditemukan atau kosong (tanpa menyisakan space kosong)
+      const logoHtml = st.logo ? `<img class="station-logo" src="${st.logo}" alt="Logo ${st.name}" onerror="this.remove()">` : '';
+      const photoHtml = st.image ? `<img class="station-photo" src="${st.image}" alt="${st.name}" onerror="this.remove()">` : '';
+
+      document.getElementById('station-content').innerHTML = `
+        ${logoHtml}
+        <h2 class="station-title">${st.name}</h2>
+        <div class="station-address">${st.address}</div>
+        <div class="station-contact">
+          Business Tel: ${st.phone}<br>
+          <b>Report all emergencies to 9-1-1</b>
+        </div>
+        <div class="station-links">
+          <a href="${st.threadUrl}" target="_blank">Visit Station Roster / Thread</a>
+          <a onclick="focusStation(${index})">Zoom to Location</a>
+        </div>
+        <div class="station-bureau">${st.bureau}</div>
+        ${photoHtml}
+      `;
+
+      if (zoomTo) {
+        map.flyTo(st.coords, 2, { duration: 0.8 });
+      }
+    }
+
+    function focusStation(index) {
+      map.flyTo(stations[index].coords, 3, { duration: 0.6 });
+    }
+
+    stations.forEach((st, index) => {
+      const badgeWidth = st.badgeText.length > 3 ? 32 : (st.badgeText.length > 2 ? 24 : 20);
+      const badgeHeight = 17;
+
+      const customIcon = L.divIcon({
+        className: '',
+        html: `<div id="badge-${st.id}" class="lafd-badge" style="width:${badgeWidth}px; height:${badgeHeight}px;">${st.badgeText}</div>`,
+        iconSize: [badgeWidth, badgeHeight],
+        iconAnchor: [badgeWidth / 2, badgeHeight / 2]
+      });
+
+      const marker = L.marker(st.coords, { icon: customIcon }).addTo(map);
+      marker.on('click', () => selectStation(index, true));
+      markers[st.id] = marker;
+    });
+
+    function filterStations() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const resultsBox = document.getElementById('search-results');
+
+      if (!query) {
+        resultsBox.style.display = 'none';
+        return;
+      }
+
+      const matches = stations
+        .map((st, idx) => ({ st, idx }))
+        .filter(item => 
+          item.st.name.toLowerCase().includes(query) || 
+          item.st.bureau.toLowerCase().includes(query) ||
+          item.st.address.toLowerCase().includes(query)
+        );
+
+      if (matches.length > 0) {
+        resultsBox.innerHTML = matches.map(m => `
+          <div class="search-item" onclick="pickSearchResult(${m.idx})">
+            <b>${m.st.name}</b>
+            <span style="color:#64748b;">#${m.st.badgeText}</span>
+          </div>
+        `).join('');
+        resultsBox.style.display = 'block';
+      } else {
+        resultsBox.innerHTML = `<div class="search-item" style="color:#94a3b8; cursor:default;">Station tidak ditemukan</div>`;
+        resultsBox.style.display = 'block';
+      }
+    }
+
+    function pickSearchResult(index) {
+      document.getElementById('search-results').style.display = 'none';
+      document.getElementById('search-input').value = stations[index].name;
+      selectStation(index, true);
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-results').style.display = 'none';
+    }
+
+    selectStation(0, false);
+  </script>
+</body>
+</html>
